@@ -1,5 +1,23 @@
 [
  {
+  "id": "20261220-115400-develop-USDCAD-5m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "USDCAD",
+  "tf": 5,
+  "strategy": "Range sweep reversal",
+  "params": {
+   "buffer": 0.6,
+   "trend": 0,
+   "rr": 3.0
+  },
+  "verdict": "NOTHING PASSED: no idea was good enough on this market and timeframe",
+  "trades": 0,
+  "pf": 0.0,
+  "dd": 0.0,
+  "video": true
+ },
+ {
   "id": "20261220-080243-develop-SPXUSD-15m",
   "date": "2026-12-20",
   "task": "develop",
