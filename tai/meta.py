@@ -9,7 +9,7 @@ SETTINGS = dict(stop="Stop size", trend="Trend filter", rr="Target", buffer="Sto
 
 def build():
     return dict(
-        markets=[dict(id=k, name=NAMES.get(k, f"{k[:3]}/{k[3:]}"), short=k in ("NSXUSD", "SPXUSD", "NIFTY"), years=f"{m['years'][0]} to {m['years'][1]}") for k, m in CFG["markets"].items()],
+        markets=[dict(id="ALL", name="All markets", short=False, years="")] + [dict(id=k, name=NAMES.get(k, f"{k[:3]}/{k[3:]}"), short=k in ("NSXUSD", "SPXUSD", "NIFTY"), years=f"{m['years'][0]} to {m['years'][1]}") for k, m in CFG["markets"].items()],
         strategies=[dict(id=k, name=s["name"], why=s["why"], grid=s["grid"], default=default(k)) for k, s in LIB.items()], settings=SETTINGS)
 
 

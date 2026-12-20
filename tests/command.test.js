@@ -1,0 +1,26 @@
+const test = require("node:test"), assert = require("node:assert"), { parse } = require("../docs/command.js"), meta = require("../docs/meta.json");
+const run = (t, want) => test(t, () => { const r = parse(t, meta); for (const k in want) assert.deepStrictEqual(r[k], want[k], `${k} in ${JSON.stringify(r)}`); });
+run("Backtest SMA pullback on gold 15 minutes", { type: "run", task: "backtest", strategy: "sma_pullback", market: "XAUUSD", tf: 15 });
+run("run the CRT strategy on euro dollar, thirty minute.", { task: "backtest", strategy: "candle_range", market: "EURUSD", tf: 30 });
+run("Find strategies for Nasdaq", { task: "develop", market: "NSXUSD", tf: 15 });
+run("backtest everything", { task: "develop", market: "ALL" });
+run("Backtest momentum on all markets one hour", { task: "backtest", strategy: "session_momentum", market: "ALL", tf: 60 });
+run("test all strategies on bitcoin hourly with video", { task: "develop", market: "BTCUSD", tf: 60, video: true });
+run("backtest range breakout on pound dollar 5 min target 3 stop 50 without video", { strategy: "range_breakout", market: "GBPUSD", tf: 5, video: false, params: { stop: .5, trend: 100, rr: 3 } });
+run("test SMA pullback gold 15m stop 1.5 one to three no trend filter", { params: { fast: 14, trend: 0, stop: 1.5, rr: 3 } });
+run("test momentum on S&P 500 1 hour", { market: "SPXUSD", tf: 30 });
+run("backtest s and p 500 range sweep", { strategy: "range_sweep", market: "SPXUSD" });
+run("backtest moving average pullback", { type: "ask", need: "market" });
+run("test gold 45 minutes", { type: "ask", need: "tf" });
+run("show gold reports", { type: "show", market: "XAUUSD" });
+run("read the last result", { type: "read" });
+run("what is the latest result for bitcoin", { type: "read", market: "BTCUSD" });
+run("is it running, status", { type: "status" });
+run("what is the weather", { type: "unknown" });
+run("hello there", { type: "unknown" });
+run("cancel", { type: "cancel" });
+test("target outside the choices is reported, not silently used", () => { const r = parse("test CRT gold target 9", meta); assert.equal(r.params.rr, 2); assert.match(r.notes.join(), /not available/); });
+test("every market and strategy can be named", () => {
+  for (const m of meta.markets) assert.equal(parse(`find strategies on ${m.id == "ALL" ? "all markets" : m.id}`, meta).market, m.id);
+  for (const s of meta.strategies) assert.equal(parse(`backtest ${s.name} on gold`, meta).strategy, s.id);
+});

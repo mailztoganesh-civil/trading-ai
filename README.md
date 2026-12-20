@@ -7,6 +7,8 @@ Develops strategies, backtests them, and makes reports and strategy videos. Runs
 ## Run it
 Open the dashboard, tap **New run**, choose your options, then **Continue on GitHub** and **Create**. The request closes itself when the report is ready.
 
+**By voice:** tap the mic and say, for example, "backtest SMA pullback on gold 15 minutes" or "backtest everything". Connect once under Help to start runs without opening GitHub.
+
 You can also use Actions → **Run Trading AI** → Run workflow. Only the repo owner can start runs.
 
 ## One-time setup

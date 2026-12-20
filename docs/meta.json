@@ -1,6 +1,12 @@
 {
  "markets": [
   {
+   "id": "ALL",
+   "name": "All markets",
+   "short": false,
+   "years": ""
+  },
+  {
    "id": "XAUUSD",
    "name": "Gold",
    "short": false,

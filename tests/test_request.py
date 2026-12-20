@@ -18,3 +18,9 @@ def test_bad_values_rejected(bad):
 
 def test_dashboard_options_match_code():
     assert json.loads((ROOT / "docs/meta.json").read_text()) == json.loads(json.dumps(meta.build()))
+
+def test_all_markets():
+    from tai.request import commands
+    c = commands(parse("task: develop\nmarket: ALL\ntf: 60\nvideo: true"))
+    assert len(c) == 9 and not any("--video" in x for x in c)
+    assert len(commands(parse("market: ALL\ntf: 15"))) == 12

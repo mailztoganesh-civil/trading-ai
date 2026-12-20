@@ -8,7 +8,8 @@ Jobs: develop strategies, backtest them, write reports, make strategy videos, tu
 2. New idea: add a function and a `LIB` entry in `tai/strategies.py` (3-4 settings, a small grid, a stated reason it should work). Run `python -m pytest -q`; the no-future-data test must pass.
 3. Run `python run.py develop|backtest --market M --tf 15 [--strategy S --params '{...}'] --video`. Locally, set `TAI_DATA` to a folder holding clones of `forex-data` and `nifty-data`; without it, data comes from GitHub.
 4. Open the report and a few video frames before delivering. Give the verdict first, then trades, profit factor, drawdown and the main weakness.
-5. Commit `docs/` so the dashboard updates.
+5. Commit `docs/` so the dashboard updates. Each run owns its folder in `docs/runs/`; `runs.json` and `final_test_log.json` are rebuilt by `python -m tai.index`, so never edit them by hand.
+6. The app is `docs/index.html`; spoken and typed commands are read by `docs/command.js`. When adding a market or strategy, add the words GR would say for it there and a case in `tests/command.test.js`.
 
 ## Rules that are never relaxed
 - Get every number from code. Never estimate a result.
