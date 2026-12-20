@@ -1,0 +1,292 @@
+{
+ "markets": [
+  {
+   "id": "XAUUSD",
+   "name": "Gold",
+   "short": false,
+   "years": "2020 to 2026"
+  },
+  {
+   "id": "EURUSD",
+   "name": "EUR/USD",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "GBPUSD",
+   "name": "GBP/USD",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "USDJPY",
+   "name": "USD/JPY",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "AUDUSD",
+   "name": "AUD/USD",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "USDCAD",
+   "name": "USD/CAD",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "USDCHF",
+   "name": "USD/CHF",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "NZDUSD",
+   "name": "NZD/USD",
+   "short": false,
+   "years": "2023 to 2026"
+  },
+  {
+   "id": "NSXUSD",
+   "name": "Nasdaq 100",
+   "short": true,
+   "years": "2020 to 2026"
+  },
+  {
+   "id": "SPXUSD",
+   "name": "S&P 500",
+   "short": true,
+   "years": "2020 to 2026"
+  },
+  {
+   "id": "BTCUSD",
+   "name": "Bitcoin",
+   "short": false,
+   "years": "2017 to 2026"
+  },
+  {
+   "id": "NIFTY",
+   "name": "Nifty 50",
+   "short": true,
+   "years": "2017 to 2020"
+  }
+ ],
+ "strategies": [
+  {
+   "id": "range_breakout",
+   "name": "Session range breakout",
+   "why": "New volume at the session open pushes price out of the quiet range.",
+   "grid": {
+    "stop": [
+     0.5,
+     0.75,
+     1.0
+    ],
+    "trend": [
+     0,
+     100,
+     200
+    ],
+    "rr": [
+     1.0,
+     1.5,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "stop": 0.75,
+    "trend": 100,
+    "rr": 2.0
+   }
+  },
+  {
+   "id": "range_sweep",
+   "name": "Range sweep reversal",
+   "why": "Price takes the stops beyond the range, finds no follow-through and returns.",
+   "grid": {
+    "buffer": [
+     0.1,
+     0.3,
+     0.6
+    ],
+    "trend": [
+     0,
+     100,
+     200
+    ],
+    "rr": [
+     1.0,
+     1.5,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "buffer": 0.3,
+    "trend": 100,
+    "rr": 2.0
+   }
+  },
+  {
+   "id": "sma_pullback",
+   "name": "SMA pullback",
+   "why": "Trends pause at the average before they continue.",
+   "grid": {
+    "fast": [
+     9,
+     14,
+     20
+    ],
+    "trend": [
+     0,
+     100,
+     200
+    ],
+    "stop": [
+     1.0,
+     1.5,
+     2.0
+    ],
+    "rr": [
+     1.0,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "fast": 14,
+    "trend": 100,
+    "stop": 1.5,
+    "rr": 2.0
+   }
+  },
+  {
+   "id": "channel_trend",
+   "name": "Channel breakout",
+   "why": "A new high or low after a long time often starts a trend.",
+   "grid": {
+    "n": [
+     20,
+     40,
+     80
+    ],
+    "stop": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "rr": [
+     1.0,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "n": 40,
+    "stop": 2.0,
+    "rr": 2.0
+   }
+  },
+  {
+   "id": "band_reversal",
+   "name": "Band reversal",
+   "why": "A stretched move snaps back to the average.",
+   "grid": {
+    "n": [
+     20,
+     40
+    ],
+    "width": [
+     1.5,
+     2.0,
+     2.5
+    ],
+    "stop": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "rr": [
+     1.0,
+     1.5,
+     2.0
+    ]
+   },
+   "default": {
+    "n": 40,
+    "width": 2.0,
+    "stop": 2.0,
+    "rr": 1.5
+   }
+  },
+  {
+   "id": "candle_range",
+   "name": "Candle range (CRT)",
+   "why": "The next candle takes liquidity beyond a big candle, then fails back inside.",
+   "grid": {
+    "size": [
+     1.0,
+     1.5,
+     2.0
+    ],
+    "trend": [
+     0,
+     100,
+     200
+    ],
+    "rr": [
+     1.0,
+     1.5,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "size": 1.5,
+    "trend": 100,
+    "rr": 2.0
+   }
+  },
+  {
+   "id": "session_momentum",
+   "name": "Session momentum",
+   "why": "A strong early move shows which side is in control for the day.",
+   "grid": {
+    "move": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "stop": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "rr": [
+     1.0,
+     2.0,
+     3.0
+    ]
+   },
+   "default": {
+    "move": 2.0,
+    "stop": 2.0,
+    "rr": 2.0
+   }
+  }
+ ],
+ "settings": {
+  "stop": "Stop size",
+  "trend": "Trend filter",
+  "rr": "Target",
+  "buffer": "Stop buffer",
+  "fast": "Fast average",
+  "n": "Candles looked at",
+  "width": "Band width",
+  "size": "Candle size",
+  "move": "Move needed"
+ }
+}

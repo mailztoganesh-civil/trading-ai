@@ -5,12 +5,9 @@ Develops strategies, backtests them, and makes reports and strategy videos. Runs
 **Reports:** https://mailztoganesh-civil.github.io/trading-ai/
 
 ## Run it
-Actions → **Run Trading AI** → Run workflow.
+Open the dashboard, tap **New run**, choose your options, then **Continue on GitHub** and **Create**. The request closes itself when the report is ready.
 
-- **develop**: tries 7 strategy types with 297 setting combinations and reports every one
-- **backtest**: tests one strategy with your settings
-
-The report appears on the dashboard a few minutes after the run finishes.
+You can also use Actions → **Run Trading AI** → Run workflow. Only the repo owner can start runs.
 
 ## One-time setup
 Settings → Pages → Deploy from a branch → `main`, folder `/docs` → Save.

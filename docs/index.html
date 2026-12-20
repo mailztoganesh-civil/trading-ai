@@ -1,19 +1,71 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading AI</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trading AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="base.css">
 <style>
-body{font:16px/1.5 system-ui,sans-serif;color:#1a1a1a;background:#fff;margin:0 auto;max-width:860px;padding:24px 16px 60px}
-h1{font-size:1.6rem;margin:0 0 12px}a{color:#1f5fd0}.b{display:inline-block;background:#1f5fd0;color:#fff;text-decoration:none;padding:11px 16px;border-radius:6px}
-select{font:inherit;padding:9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:inherit;margin:20px 8px 4px 0}
-.r{border-top:1px solid #ccc;padding:14px 0}.r a{font-weight:600}.m{color:#666;font-size:.92rem;overflow-wrap:anywhere}
-</style>
-<h1>Trading AI</h1><a class="b" href="https://github.com/mailztoganesh-civil/trading-ai/actions/workflows/run.yml">Start a new run</a>
-<div><label><span hidden>Market</span><select id="m" aria-label="Market"><option value="">All markets</option></select></label><label><select id="v" aria-label="Result"><option value="">All results</option><option>PASSED</option><option>WATCH</option><option>FAILED</option><option>NOTHING PASSED</option></select></label></div>
-<div id="l">Loading reports…</div>
+main{max-width:680px;margin:0 auto;padding:0 16px 120px}header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 0 12px}h1{font-size:1.5rem;margin:0}
+#st{font-size:.92rem;color:var(--mut);text-align:right}#st a{color:inherit}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+.live{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:16px}.live b{display:block}.live progress{width:100%;height:8px;accent-color:var(--act);margin-top:8px}
+h2{font-size:1.05rem;margin:26px 0 10px}.seg,.mk{display:grid;gap:8px}.seg{grid-auto-flow:column;grid-auto-columns:1fr}.mk{grid-template-columns:repeat(3,1fr)}
+.o{background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:8px 6px;font-weight:500;line-height:1.2}.o small{display:block;color:var(--mut);font-weight:400;font-size:.8rem;margin-top:2px}
+.o[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--on)}.o[aria-pressed=true] small{color:inherit}.o:disabled{opacity:.4;cursor:default}
+.st{display:grid;gap:8px}.st .o{text-align:left;padding:11px 14px}.st small{font-size:.88rem}.set{margin-top:14px}.set p{margin:0 0 6px;font-size:.95rem}
+.sw{display:flex;align-items:center;gap:12px;margin:24px 0 8px;min-height:48px}.sw input{width:24px;height:24px;accent-color:var(--act)}
+.go{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--act);color:var(--on);font-weight:600;font-size:1.08rem}.n{color:var(--mut);font-size:.92rem}
+.f{display:flex;gap:8px;margin:4px 0 14px}.f select{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.c{display:block;background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px;color:inherit;text-decoration:none}.c h3{margin:0;font-size:1.12rem;display:flex;justify-content:space-between;gap:10px}.c h3 span{font-weight:400;font-size:.9rem;color:var(--mut);white-space:nowrap}
+.c .r{font-weight:600}.c p{margin:2px 0 0}.c svg{display:block;width:100%;height:64px;margin:10px 0 6px;overflow:visible}.c .d{color:var(--mut);font-size:.92rem}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}.bar div{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.bar button{background:none;border:0;min-height:50px;font-weight:600;color:var(--mut);border-radius:10px}.bar button[aria-selected=true]{color:var(--act);box-shadow:inset 0 3px var(--act);border-radius:0}
+dt{font-weight:600;margin-top:16px}dd{margin:2px 0 0}[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Trading AI</h1><div id="st" role="status">Checking status</div></header>
+<div class="live" id="live" hidden></div>
+<section id="p-reports"><div class="f"><select id="fm" aria-label="Market"><option value="">All markets</option></select><select id="fv" aria-label="Result"><option value="">All results</option><option value="PASSED">Passed</option><option value="WATCH">Positive, not proven</option><option value="F">Nothing found or failed</option></select></div><div id="list"><p class="n">Loading reports</p></div></section>
+<section id="p-run" hidden>
+<div class="seg" id="task"></div><p class="n" id="tn"></p>
+<h2>Market</h2><div class="mk" id="market"></div><h2>Candle size</h2><div class="seg" id="tf"></div><p class="n" id="tfn" hidden>Index markets work up to 30 minutes.</p>
+<div id="bt" hidden><h2>Strategy</h2><div class="st" id="strategy"></div><h2>Settings</h2><div id="params"></div></div>
+<label class="sw"><input type="checkbox" id="video" checked>Make a narrated video</label>
+<button class="go" id="go">Continue on GitHub</button><p class="n">GitHub opens with your choices filled in. Tap <b>Create</b> there and the run starts. It usually takes 3 to 6 minutes, then the report appears here.</p></section>
+<section id="p-help" hidden><h2>What the results mean</h2><dl><dt class="good">Passed</dt><dd>Good enough for demo testing. Not for real money yet.</dd><dt class="mid">Positive, not proven</dt><dd>It made money on later data, but that could be luck.</dd><dt class="bad">Nothing found or failed</dt><dd>No reliable edge after costs. Do not trade it.</dd>
+<dt>R</dt><dd>The amount risked on one trade. +2 R means a gain of twice the risk.</dd><dt>Profit factor</dt><dd>Total gains divided by total losses. Below 1 loses money.</dd><dt>Max drawdown</dt><dd>The deepest fall from a high point, measured in R.</dd></dl>
+<h2>If a run fails</h2><p>Open it from the status line at the top, take a screenshot and send it to Claude.</p><p><a href="https://github.com/mailztoganesh-civil/trading-ai">Project on GitHub</a></p></section>
+</main><nav class="bar"><div role="tablist"><button role="tab" data-p="reports">Reports</button><button role="tab" data-p="run">New run</button><button role="tab" data-p="help">Help</button></div></nav>
 <script>
-const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};let R=[];
-function draw(){const l=$("l");l.textContent="";const s=R.filter(r=>(!$("m").value||r.market==$("m").value)&&(!$("v").value||r.verdict.startsWith($("v").value)));
- if(!s.length)l.textContent="No reports yet for this choice.";
- for(const r of s){const d=el("div","r","");const a=el("a","",`${r.market} ${r.tf}-minute: ${r.task=="develop"?"strategy research":r.strategy}`);a.href=`runs/${encodeURIComponent(r.id)}/index.html`;
-  d.append(a,el("div","",r.verdict),el("div","m",`${r.date}. ${r.strategy}${r.trades?`, later data: ${r.trades} trades, profit factor ${r.pf}, max drawdown ${r.dd} R`:" was the best of the failed ideas"}${r.video?", with video":""}`));l.append(d)}}
-fetch("runs.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{R=j;for(const m of [...new Set(j.map(r=>r.market))].sort())$("m").append(el("option","",m));draw()}).catch(()=>$("l").textContent="No reports yet. Start a new run.");
-$("m").onchange=$("v").onchange=draw;
-</script></html>
+const REPO="mailztoganesh-civil/trading-ai",$=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let M,R=[],S={task:"develop",market:"XAUUSD",tf:15,strategy:"session_momentum",params:{}};
+const mname=i=>M.markets.find(m=>m.id==i)?.name||i;
+function opts(box,items,cur,pick){box.textContent="";for(const o of items){const b=el("button","o",o.t);b.type="button";if(o.s)b.append(el("small","",o.s));b.setAttribute("aria-pressed",o.v===cur);b.disabled=!!o.off;b.onclick=()=>{const y=scrollY;pick(o.v);form();scrollTo(0,y)};box.append(b)}}
+const unit=(k,v)=>k=="rr"?`${v}x risk`:k=="trend"?(v?`${v} avg`:"Off"):["stop","buffer","size","move"].includes(k)&&!(k=="stop"&&S.strategy=="range_breakout")?`${v} ATR`:k=="stop"?`${v*100}%`:`${v}`;
+function form(){const short=M.markets.find(m=>m.id==S.market).short;if(short&&S.tf==60)S.tf=30;
+ opts($("task"),[{v:"develop",t:"Find strategies"},{v:"backtest",t:"Test one strategy"}],S.task,v=>S.task=v);
+ $("tn").textContent=S.task=="develop"?`Tries all ${M.strategies.length} strategy types on one market and reports every one.`:"Tests one strategy with the settings you choose.";
+ opts($("market"),M.markets.map(m=>({v:m.id,t:m.name,s:m.name.includes("/")?"":m.id})),S.market,v=>S.market=v);
+ opts($("tf"),[5,15,30,60].map(v=>({v,t:v+" min",off:short&&v==60})),S.tf,v=>S.tf=v);$("tfn").hidden=!short;
+ $("bt").hidden=S.task!="backtest";const s=M.strategies.find(x=>x.id==S.strategy);
+ opts($("strategy"),M.strategies.map(x=>({v:x.id,t:x.name,s:x.why})),S.strategy,v=>{S.strategy=v;S.params={}});
+ $("params").textContent="";for(const[k,vs]of Object.entries(s.grid)){S.params[k]??=s.default[k];const d=el("div","set"),g=el("div","seg");d.append(el("p","",M.settings[k]||k),g);$("params").append(d);opts(g,vs.map(v=>({v,t:unit(k,v)})),S.params[k],v=>S.params[k]=v)}}
+$("go").onclick=()=>{const b=[`task: ${S.task}`,`market: ${S.market}`,`tf: ${S.tf}`];if(S.task=="backtest")b.push(`strategy: ${S.strategy}`,`params: ${JSON.stringify(S.params)}`);b.push(`video: ${$("video").checked}`);
+ open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`Run: ${S.task} ${S.market} ${S.tf} min`)}&body=${encodeURIComponent(b.join("\n"))}`,"_blank","noopener")};
+const kind=r=>r.verdict.startsWith("PASSED")?["good","Passed"]:r.verdict.startsWith("WATCH")?["mid","Positive, not proven"]:r.verdict.startsWith("NOT ENOUGH")?["mid","Too few trades to judge"]:["bad",r.task=="develop"?"Nothing found":"Failed"];
+function spark(c){const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 300 60");s.setAttribute("preserveAspectRatio","none");s.setAttribute("aria-hidden","true");const lo=Math.min(...c),hi=Math.max(...c),y=v=>58-(v-lo)/(hi-lo||1)*56;
+ const add=(d,col,w,da)=>{const p=document.createElementNS(ns,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.style.stroke=col;p.setAttribute("stroke-width",w);p.setAttribute("vector-effect","non-scaling-stroke");if(da)p.setAttribute("stroke-dasharray",da);s.append(p)};
+ add(`M0 ${y(0)}H300`,"var(--line)",1.5,"4 4");add("M"+c.map((v,i)=>`${i/(c.length-1)*300} ${y(v)}`).join("L"),c.at(-1)>=0?"var(--good)":"var(--bad)",2);return s}
+function list(){const l=$("list");l.textContent="";const a=$("fm").value,b=$("fv").value,s=R.filter(r=>(!a||r.market==a)&&(!b||(b=="F"?kind(r)[0]=="bad":r.verdict.startsWith(b))));
+ if(!s.length)l.append(el("p","n","No reports match. Change the filters, or start a new run."));
+ for(const r of s){const c=el("a","c"),h=el("h3","",mname(r.market)),[k,w]=kind(r);c.href=`runs/${encodeURIComponent(r.id)}/index.html`;h.append(el("span","",`${r.tf} min, ${new Date(r.date+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`));c.append(h,el("p","r "+k,w));
+  if(r.trades){c.append(el("p","",r.strategy));if(r.curve)c.append(spark(r.curve));c.append(el("p","d",`Later data: profit factor ${r.pf.toFixed(2)}, ${r.trades} trades, max drawdown ${r.dd} R`))}
+  else if(r.ideas)c.append(el("p","d",`${r.ideas.length} ideas tested. ${r.ideas.filter(i=>i[1]==0).length} failed on learning data, ${r.ideas.filter(i=>i[1]>0).length} failed later.`));
+  if(r.video)c.append(el("p","d","Includes video"));l.append(c)}}
+function tab(p){for(const b of document.querySelectorAll(".bar button")){const on=b.dataset.p==p;b.setAttribute("aria-selected",on);$("p-"+b.dataset.p).hidden=!on}scrollTo(0,0);try{history.replaceState(null,"","#"+p)}catch{}}
+for(const b of document.querySelectorAll(".bar button"))b.onclick=()=>tab(b.dataset.p);
+async function runs(){const j=await(await fetch("runs.json?"+Date.now(),{cache:"no-store"})).json();const n=R.length;R=j;if(n!=j.length){const v=$("fm").value;$("fm").length=1;for(const m of[...new Set(j.map(r=>r.market))].sort()){const o=el("option","",mname(m));o.value=m;$("fm").append(o)}$("fm").value=v;list()}}
+let was=false,timer;
+async function status(){clearTimeout(timer);let next=120000;try{const q=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/run.yml/runs?per_page=10`);if(!q.ok)throw 0;
+  const w=(await q.json()).workflow_runs.filter(r=>r.conclusion!="skipped"),act=w.filter(r=>r.status!="completed"),a=act.at(-1),L=$("live");L.hidden=!a;$("st").textContent="";
+  if(a){was=true;next=45000;const mins=Math.max(0,Math.round((Date.now()-new Date(a.run_started_at))/6e4));L.textContent="";L.append(el("b","",a.status=="in_progress"?(a.display_title||"Run in progress"):"Waiting to start"),el("span","n",`${mins} min so far${act.length>1?`, ${act.length-1} more waiting`:""}. You can leave this page.`),el("progress"));$("st").textContent="Running"}
+  else{const z=w[0];if(z&&z.conclusion=="failure"){const k=el("a","","Last run failed: see why");k.href=z.html_url;$("st").append(k)}else $("st").textContent="Ready";if(was){next=30000;runs().catch(()=>{})}}
+ }catch{$("st").textContent=""}timer=setTimeout(()=>{if(!document.hidden)status();else timer=setTimeout(status,60000)},next)}
+$("fm").onchange=$("fv").onchange=list;
+(async()=>{try{M=await(await fetch("meta.json",{cache:"no-store"})).json();form();tab(["run","help"].includes(location.hash.slice(1))?location.hash.slice(1):"reports");await runs()}catch{$("list").textContent="Reports could not load. Refresh the page."}status()})();
+</script></body></html>

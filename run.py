@@ -8,7 +8,7 @@ from tai.data import CFG, ROOT, load
 from tai.develop import cut, develop, run
 from tai.engine import stats
 from tai.strategies import LIB, default
-from tai import report
+from tai import meta, report
 
 ap = argparse.ArgumentParser(); ap.add_argument("task", choices=["develop", "backtest"])
 ap.add_argument("--market", choices=list(CFG["markets"]), required=True); ap.add_argument("--tf", type=int, choices=[5, 15, 30, 60], default=15)
@@ -41,8 +41,8 @@ if a.video:
     from tai import video; video.make(out / "video.mp4", a.market, a.tf, name, params, t, d, ex, ver)
 f = ROOT / "docs" / "runs.json"; runs = json.loads(f.read_text()) if f.exists() else []
 u = stats(t[t.time >= report.periods(d)[1]])
-runs.insert(0, dict(id=rid, date=f"{dt.date.today()}", task=a.task, market=a.market, tf=a.tf, strategy=LIB[name]["name"], params=params, verdict=ver, trades=u["n"], pf=round(u["pf"], 2), dd=round(u["dd"], 1), video=a.video))
-f.write_text(json.dumps(runs, indent=1))
+runs.insert(0, dict(id=rid, date=f"{dt.date.today()}", task=a.task, market=a.market, tf=a.tf, strategy=LIB[name]["name"], params=params, verdict=ver, trades=u["n"], pf=round(u["pf"], 2), dd=round(u["dd"], 1), video=a.video, **report.card(t, research)))
+f.write_text(json.dumps(runs, indent=1)); meta.write()
 # every look at the final period is logged, because repeated looks make it less trustworthy
 lg = ROOT / "docs" / "final_test_log.json"; log = json.loads(lg.read_text()) if lg.exists() else []
 if not research or any(r['final'] for r in research[0]): log.append(dict(run=rid, market=a.market, tf=a.tf, strategy=name, params=params)); lg.write_text(json.dumps(log, indent=1))

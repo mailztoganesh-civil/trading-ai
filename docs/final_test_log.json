@@ -20,5 +20,17 @@
    "stop": 3.0,
    "rr": 2.0
   }
+ },
+ {
+  "run": "20261220-115948-backtest-EURUSD-15m",
+  "market": "EURUSD",
+  "tf": 15,
+  "strategy": "sma_pullback",
+  "params": {
+   "fast": 14,
+   "trend": 100,
+   "stop": 1.5,
+   "rr": 2
+  }
  }
 ]

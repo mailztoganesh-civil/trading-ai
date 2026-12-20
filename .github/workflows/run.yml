@@ -1,5 +1,8 @@
 name: Run Trading AI
+run-name: "${{ github.event.issue.title || format('Run: {0} {1} {2} min', inputs.task, inputs.market, inputs.tf) }}"
 on:
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       task:
@@ -8,6 +11,7 @@ on:
         options:
           - develop
           - backtest
+        default: develop
       market:
         type: choice
         options:
@@ -23,6 +27,7 @@ on:
           - SPXUSD
           - BTCUSD
           - NIFTY
+        default: XAUUSD
       tf:
         description: Candle minutes
         type: choice
@@ -43,6 +48,7 @@ on:
           - band_reversal
           - candle_range
           - session_momentum
+        default: session_momentum
       params:
         description: 'Only for backtest, optional, e.g. {"stop": 2, "rr": 3}'
         type: string
@@ -53,9 +59,12 @@ on:
         default: true
 permissions:
   contents: write
-concurrency: trading-ai
+  issues: write
 jobs:
   run:
+    # public repo: only the owner's requests are allowed to run
+    if: "github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Run:'))"
+    concurrency: trading-ai
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -68,13 +77,13 @@ jobs:
       - run: pip install -q -r requirements.txt
       - run: python -m pytest -q
       - name: Voice cache
-        if: ${{ inputs.video }}
+        if: "${{ inputs.video || contains(github.event.issue.body, 'video: true') }}"
         uses: actions/cache@v4
         with:
           path: .voice
           key: kokoro-int8-en-v0_19
       - name: Get voice
-        if: ${{ inputs.video }}
+        if: "${{ inputs.video || contains(github.event.issue.body, 'video: true') }}"
         run: |
           if [ ! -f .voice/model.int8.onnx ]; then
             mkdir -p .voice
@@ -83,16 +92,14 @@ jobs:
       - name: Run
         shell: bash
         env:
+          BODY: ${{ github.event.issue.body }}
           TASK: ${{ inputs.task }}
           MARKET: ${{ inputs.market }}
           TF: ${{ inputs.tf }}
           STRATEGY: ${{ inputs.strategy }}
           PARAMS: ${{ inputs.params }}
           VIDEO: ${{ inputs.video }}
-        run: |
-          args=("$TASK" --market "$MARKET" --tf "$TF" --strategy "$STRATEGY" --params "$PARAMS")
-          if [ "$VIDEO" = "true" ]; then args+=(--video); fi
-          python run.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -m tai.request 2>&1 | tee result.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save report
         run: |
           git config user.name "trading-ai"
@@ -101,3 +108,15 @@ jobs:
           git commit -m "Add report: $(date -u +%F)"
           git pull --rebase -q
           git push
+      - name: Reply on the request
+        if: ${{ always() && github.event_name == 'issues' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          OK: ${{ job.status }}
+        run: |
+          if [ "$OK" = "success" ]; then echo "Finished. The report will be on the [dashboard](https://mailztoganesh-civil.github.io/trading-ai/) in about 2 minutes." > reply.md
+          else echo "This run failed. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > reply.md; fi
+          if [ -f result.txt ]; then printf '\n```\n%s\n```\n' "$(tail -n 12 result.txt)" >> reply.md; fi
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body-file reply.md
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
