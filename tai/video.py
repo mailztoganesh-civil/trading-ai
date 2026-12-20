@@ -1,6 +1,7 @@
 """Vertical 1080x1920 strategy video: idea, rules, real example trades playing out, results."""
 import math, subprocess, textwrap
 import cairocffi as cairo
+from . import audio
 from .develop import cut, periods
 from .engine import stats
 from .report import window
@@ -13,7 +14,7 @@ ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
 
 class V:
     def __init__(s, path):
-        s.sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); s.c = cairo.Context(s.sf); s.stills = []
+        s.sf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); s.c = cairo.Context(s.sf); s.n = 0; s.cues = []
         s.p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)], stdin=subprocess.PIPE)
 
@@ -31,6 +32,9 @@ class V:
     def emit(s, n=1):
         b = bytes(s.sf.get_data())
         for _ in range(n): s.p.stdin.write(b)
+        s.n += n
+
+    def cue(s, clip, after=0.0, speech=True): s.cues.append((s.n / FPS + after, clip, speech))
 
     def close(s):
         s.p.stdin.close()
@@ -39,7 +43,8 @@ class V:
 
 def intro(v, L, market, tf):
     title = textwrap.wrap(L["name"], 15); why = textwrap.wrap(L["why"], 34)
-    for f in range(int(3.6 * FPS)):
+    a = audio.say(f"{L['name']}, on {audio.NAMES[market]}, using {tf} minute candles. {L['why']}"); v.cue(a, .4)
+    for f in range(int(max(3.6, len(a) / audio.SR + 1) * FPS)):
         t = f / FPS; v.clear(); y = 620
         v.text(f"{market}  {tf}-minute", 90, y - 130, 46, MUT, a=ease(t * 2))
         for i, x in enumerate(title): v.text(x, 90, y + i * 118, 100, bold=True, a=ease(t * 2 - .3 * i), maxw=900)
@@ -48,11 +53,14 @@ def intro(v, L, market, tf):
 
 
 def rules(v, rs):
-    wr = [textwrap.wrap(r, 31) for r in rs]; n = int((1.1 * len(wr) + 2.2) * FPS)
+    wr = [textwrap.wrap(r, 31) for r in rs]; head = audio.say("The rules."); clips = [audio.say(f"{i}. {x}.") for i, x in enumerate(rs, 1)]
+    v.cue(head, .2); at = []; z = max(.2, len(head) / audio.SR + .5)
+    for a in clips: at.append(z); v.cue(a, z); z += max(1.1, len(a) / audio.SR + .3)
+    n = int((z + .8) * FPS)
     for f in range(n):
         t = f / FPS; v.clear(); v.text("The rules", 90, 420, 76, bold=True); y = 580
         for i, ls in enumerate(wr):
-            a = ease((t - .2 - 1.1 * i) * 2.5)
+            a = ease((t - at[i]) * 2.5)
             v.text(str(i + 1), 90, y, 60, UP, True, a)
             for k, x in enumerate(ls): v.text(x, 175, y + k * 62, 46, a=a, maxw=820)
             y += len(ls) * 62 + 66
@@ -68,10 +76,14 @@ def trade(v, k, r, d, tf):
     dg = 5 if r.entry < 10 else 3 if r.entry < 500 else 1
     ts = e / 14; speed = max(7, (q - e + 1) / 6)      # candles per second before / after entry
     T1 = ts; T2 = T1 + .9; T3 = T2 + (q - e + 1) / speed; T4 = T3 + 2.2
+    verb = "buy" if r.side > 0 else "sell"; size = abs(r.R)
+    a1 = audio.say(f"Example {k}. A {verb}."); a2 = audio.say({"TP": "The target is hit.", "SL": "The stop is hit.", "Time": "The trade is closed at the session end."}[r.why] + (" Almost break even." if size < .1 else f" A {'gain' if r.R > 0 else 'loss'} of {size:.1f} times the risk."))
+    T1 = max(T1, len(a1) / audio.SR + .4); T2 = T1 + .9; T3 = T2 + (q - e + 1) / speed; T4 = T3 + max(2.2, len(a2) / audio.SR + .9)
+    v.cue(a1, .2); v.cue(audio.ENTRY, T1, False); v.cue(audio.WIN if r.R > 0 else audio.LOSS, T3, False); v.cue(a2, T3 + .35)
     side = "Buy" if r.side > 0 else "Sell"; res = {"TP": "Target hit", "SL": "Stop hit", "Time": "Closed at session end"}[r.why]
     for f in range(int(T4 * FPS)):
         t = f / FPS; v.clear()
-        pos = t * 14 if t < T1 else e if t < T2 else min(e + (t - T2) * speed, q + 1)
+        pos = min(t * 14, e) if t < T1 else e if t < T2 else min(e + (t - T2) * speed, q + 1)
         if t >= T3: pos = min(q + 1 + (t - T3) * 14, n)
         v.text(f"Example {k}", 60, 300, 70, bold=True); v.text(f"{side}, {r.time:%d %b %Y}", 60, 372, 44, MUT)
         for g in range(5): v.line(X0, Y0 + (Y1 - Y0) * g / 4, X1, Y0 + (Y1 - Y0) * g / 4, LINE, 1.5)
@@ -98,7 +110,9 @@ def results(v, t, d, ver, start):
     u = t[t.time >= start]; later = len(u) > 1; u = u if later else t; s = stats(u); eq = [0, *u.R.cumsum()]; lo, hi = min(eq), max(eq); hi = hi if hi > lo else lo + 1
     X = lambda i: 90 + i / (len(eq) - 1) * 900; Y = lambda q: 1080 - (q - lo) / (hi - lo) * 440
     head = textwrap.wrap(ver.split(":")[0].capitalize(), 20); sub = textwrap.wrap(ver.split(": ")[-1].capitalize(), 36) if ":" in ver else []
-    for f in range(int(6.5 * FPS)):
+    a = audio.say(f"{'On later data' if later else 'On the learning data'}, after costs: {s['n']} trades, a win rate of {s['win']:.0f} percent, and a profit factor of {s['pf']:.2f}. "
+                  f"The worst drawdown was {s['dd']:.1f} times the risk per trade. Verdict: {ver.split(':')[0].lower()}. {ver.split(': ')[-1].capitalize()}. This is a backtest only, not financial advice."); v.cue(a, .4)
+    for f in range(int(max(6.5, len(a) / audio.SR + 1.6) * FPS)):
         z = f / FPS; v.clear(); v.text("Later data, after costs" if later else "Learning data, after costs", 90, 380, 64, bold=True, maxw=900); v.text(f"{u.time.iloc[0]:%b %Y} to {u.time.iloc[-1]:%b %Y}", 90, 450, 44, MUT)
         v.line(90, Y(0), 990, Y(0), MUT, 2, (8, 8)); v.text("Result in R", 90, 575, 34, MUT)
         k = max(1, int(ease(z / 2.2) * (len(eq) - 1))); c = v.c; c.set_source_rgb(*UP); c.set_line_width(5); c.set_line_join(cairo.LINE_JOIN_ROUND); c.move_to(X(0), Y(0))
@@ -113,7 +127,9 @@ def results(v, t, d, ver, start):
 
 
 def make(path, market, tf, name, params, t, d, ex, ver):
-    v = V(path); L = LIB[name]
+    import pathlib
+    raw = pathlib.Path(str(path) + ".raw.mp4"); v = V(raw); L = LIB[name]
     intro(v, L, market, tf); rules(v, rules_for(name, params))
     for k, (_, r) in enumerate(ex.iterrows(), 1): trade(v, k, r, d, tf)
     results(v, t, d, ver, periods(d)[1]); v.close()
+    audio.mux(raw, v.cues, v.n / FPS, path); raw.unlink(); pathlib.Path(str(raw) + ".wav").unlink()

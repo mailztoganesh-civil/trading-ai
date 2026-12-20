@@ -1,6 +1,6 @@
 {
  "_note": "cost = full round trip (spread + commission + slippage) in price units; cost_pct = percent of price. Change these to match your broker.",
- "risk_pct": 0.5,
+ "voice": 1,
  "split": [0.6, 0.2, 0.2],
  "rules": {"train_min_trades": 150, "train_min_pf": 1.10, "neighbour_share": 0.6,
            "check_min_trades": 30, "check_min_pf": 1.05, "final_min_trades": 30, "final_min_pf": 1.10, "unseen_min_t": 2.0},

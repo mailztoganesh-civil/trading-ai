@@ -67,6 +67,19 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libcairo2 fonts-dejavu-core
       - run: pip install -q -r requirements.txt
       - run: python -m pytest -q
+      - name: Voice cache
+        if: ${{ inputs.video }}
+        uses: actions/cache@v4
+        with:
+          path: .voice
+          key: kokoro-int8-en-v0_19
+      - name: Get voice
+        if: ${{ inputs.video }}
+        run: |
+          if [ ! -f .voice/model.int8.onnx ]; then
+            mkdir -p .voice
+            curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2 | tar xj -C .voice --strip-components=1
+          fi
       - name: Run
         shell: bash
         env:

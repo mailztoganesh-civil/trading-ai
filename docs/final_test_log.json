@@ -11,7 +11,7 @@
   }
  },
  {
-  "run": "20261220-075502-develop-SPXUSD-15m",
+  "run": "20261220-080243-develop-SPXUSD-15m",
   "market": "SPXUSD",
   "tf": 15,
   "strategy": "session_momentum",
