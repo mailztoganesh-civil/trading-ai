@@ -43,5 +43,27 @@
    "trend": 100,
    "rr": 3.0
   }
+ },
+ {
+  "run": "20261220-145622-develop-NSXUSD-15m",
+  "market": "NSXUSD",
+  "tf": 15,
+  "strategy": "Channel breakout",
+  "params": {
+   "n": 80,
+   "stop": 3.0,
+   "rr": 2.0
+  }
+ },
+ {
+  "run": "20261220-145628-develop-SPXUSD-15m",
+  "market": "SPXUSD",
+  "tf": 15,
+  "strategy": "Session momentum",
+  "params": {
+   "move": 3.0,
+   "stop": 3.0,
+   "rr": 2.0
+  }
  }
 ]
