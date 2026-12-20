@@ -32,5 +32,16 @@
    "stop": 1.5,
    "rr": 2
   }
+ },
+ {
+  "run": "20261220-120115-develop-XAUUSD-30m",
+  "market": "XAUUSD",
+  "tf": 30,
+  "strategy": "candle_range",
+  "params": {
+   "size": 2.0,
+   "trend": 100,
+   "rr": 3.0
+  }
  }
 ]
