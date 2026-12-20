@@ -1,0 +1,6 @@
+pandas
+numpy
+numba
+matplotlib
+cairocffi
+pytest

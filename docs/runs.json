@@ -1,0 +1,110 @@
+[
+ {
+  "id": "20261220-075502-develop-SPXUSD-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "SPXUSD",
+  "tf": 15,
+  "strategy": "Session momentum",
+  "params": {
+   "move": 3.0,
+   "stop": 3.0,
+   "rr": 2.0
+  },
+  "verdict": "WATCH: positive but not proven",
+  "trades": 459,
+  "pf": 1.17,
+  "dd": 9.3,
+  "video": true
+ },
+ {
+  "id": "20261220-075456-develop-NSXUSD-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "NSXUSD",
+  "tf": 15,
+  "strategy": "Channel breakout",
+  "params": {
+   "n": 80,
+   "stop": 3.0,
+   "rr": 2.0
+  },
+  "verdict": "WATCH: positive but not proven",
+  "trades": 521,
+  "pf": 1.11,
+  "dd": 20.9,
+  "video": false
+ },
+ {
+  "id": "20261220-075451-develop-XAUUSD-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "XAUUSD",
+  "tf": 15,
+  "strategy": "Candle range (CRT)",
+  "params": {
+   "size": 2.0,
+   "trend": 100,
+   "rr": 3.0
+  },
+  "verdict": "NOTHING PASSED: no idea was good enough on this market and timeframe",
+  "trades": 0,
+  "pf": 0.0,
+  "dd": 0.0,
+  "video": false
+ },
+ {
+  "id": "20261220-075445-develop-BTCUSD-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "BTCUSD",
+  "tf": 15,
+  "strategy": "Session range breakout",
+  "params": {
+   "stop": 0.75,
+   "trend": 200,
+   "rr": 3.0
+  },
+  "verdict": "NOTHING PASSED: no idea was good enough on this market and timeframe",
+  "trades": 0,
+  "pf": 0.0,
+  "dd": 0.0,
+  "video": false
+ },
+ {
+  "id": "20261220-075437-develop-EURUSD-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "EURUSD",
+  "tf": 15,
+  "strategy": "Session momentum",
+  "params": {
+   "move": 3.0,
+   "stop": 3.0,
+   "rr": 3.0
+  },
+  "verdict": "NOTHING PASSED: no idea was good enough on this market and timeframe",
+  "trades": 0,
+  "pf": 0.0,
+  "dd": 0.0,
+  "video": false
+ },
+ {
+  "id": "20261220-075432-develop-NIFTY-15m",
+  "date": "2026-12-20",
+  "task": "develop",
+  "market": "NIFTY",
+  "tf": 15,
+  "strategy": "Session range breakout",
+  "params": {
+   "stop": 0.75,
+   "trend": 200,
+   "rr": 1.0
+  },
+  "verdict": "NOTHING PASSED: no idea was good enough on this market and timeframe",
+  "trades": 0,
+  "pf": 0.0,
+  "dd": 0.0,
+  "video": false
+ }
+]

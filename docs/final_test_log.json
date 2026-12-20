@@ -1,0 +1,24 @@
+[
+ {
+  "run": "20261220-075456-develop-NSXUSD-15m",
+  "market": "NSXUSD",
+  "tf": 15,
+  "strategy": "channel_trend",
+  "params": {
+   "n": 80,
+   "stop": 3.0,
+   "rr": 2.0
+  }
+ },
+ {
+  "run": "20261220-075502-develop-SPXUSD-15m",
+  "market": "SPXUSD",
+  "tf": 15,
+  "strategy": "session_momentum",
+  "params": {
+   "move": 3.0,
+   "stop": 3.0,
+   "rr": 2.0
+  }
+ }
+]

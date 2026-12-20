@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading AI</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;color:#1a1a1a;background:#fff;margin:0 auto;max-width:860px;padding:24px 16px 60px}
+h1{font-size:1.6rem;margin:0 0 12px}a{color:#1f5fd0}.b{display:inline-block;background:#1f5fd0;color:#fff;text-decoration:none;padding:11px 16px;border-radius:6px}
+select{font:inherit;padding:9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:inherit;margin:20px 8px 4px 0}
+.r{border-top:1px solid #ccc;padding:14px 0}.r a{font-weight:600}.m{color:#666;font-size:.92rem;overflow-wrap:anywhere}
+</style>
+<h1>Trading AI</h1><a class="b" href="https://github.com/mailztoganesh-civil/trading-ai/actions/workflows/run.yml">Start a new run</a>
+<div><label><span hidden>Market</span><select id="m" aria-label="Market"><option value="">All markets</option></select></label><label><select id="v" aria-label="Result"><option value="">All results</option><option>PASSED</option><option>WATCH</option><option>FAILED</option><option>NOTHING PASSED</option></select></label></div>
+<div id="l">Loading reports…</div>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e};let R=[];
+function draw(){const l=$("l");l.textContent="";const s=R.filter(r=>(!$("m").value||r.market==$("m").value)&&(!$("v").value||r.verdict.startsWith($("v").value)));
+ if(!s.length)l.textContent="No reports yet for this choice.";
+ for(const r of s){const d=el("div","r","");const a=el("a","",`${r.market} ${r.tf}-minute: ${r.task=="develop"?"strategy research":r.strategy}`);a.href=`runs/${encodeURIComponent(r.id)}/index.html`;
+  d.append(a,el("div","",r.verdict),el("div","m",`${r.date}. ${r.strategy}${r.trades?`, later data: ${r.trades} trades, profit factor ${r.pf}, max drawdown ${r.dd} R`:" was the best of the failed ideas"}${r.video?", with video":""}`));l.append(d)}}
+fetch("runs.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{R=j;for(const m of [...new Set(j.map(r=>r.market))].sort())$("m").append(el("option","",m));draw()}).catch(()=>$("l").textContent="No reports yet. Start a new run.");
+$("m").onchange=$("v").onchange=draw;
+</script></html>

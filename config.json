@@ -1,0 +1,21 @@
+{
+ "_note": "cost = full round trip (spread + commission + slippage) in price units; cost_pct = percent of price. Change these to match your broker.",
+ "risk_pct": 0.5,
+ "split": [0.6, 0.2, 0.2],
+ "rules": {"train_min_trades": 150, "train_min_pf": 1.10, "neighbour_share": 0.6,
+           "check_min_trades": 30, "check_min_pf": 1.05, "final_min_trades": 30, "final_min_pf": 1.10, "unseen_min_t": 2.0},
+ "markets": {
+  "XAUUSD": {"cost": 0.35,    "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2020,2026]},
+  "EURUSD": {"cost": 0.00012, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "GBPUSD": {"cost": 0.00015, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "USDJPY": {"cost": 0.014,   "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "AUDUSD": {"cost": 0.00013, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "USDCAD": {"cost": 0.00016, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "USDCHF": {"cost": 0.00015, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "NZDUSD": {"cost": 0.00016, "tz": "Europe/London",    "range": ["00:00","07:00"], "trade": ["07:00","16:00"], "flat": "20:45", "years": [2023,2026]},
+  "NSXUSD": {"cost": 2.0,     "tz": "America/New_York", "range": ["09:30","10:00"], "trade": ["10:00","14:30"], "flat": "15:45", "years": [2020,2026]},
+  "SPXUSD": {"cost": 0.7,     "tz": "America/New_York", "range": ["09:30","10:00"], "trade": ["10:00","14:30"], "flat": "15:45", "years": [2020,2026]},
+  "BTCUSD": {"cost_pct": 0.06,"tz": "UTC",              "range": ["00:00","08:00"], "trade": ["08:00","18:00"], "flat": "23:30", "years": [2017,2026]},
+  "NIFTY":  {"cost_pct": 0.04,"tz": "Asia/Kolkata",     "range": ["09:15","09:45"], "trade": ["09:45","13:30"], "flat": "15:10", "years": [2017,2020]}
+ }
+}
